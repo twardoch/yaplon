@@ -2,15 +2,15 @@ import pytest
 import tempfile
 import os
 import io
-import yaml # For loading YAML to compare
-import xmltodict # For parsing XML to dict for comparison
-import json # Added import
+import yaml  # For loading YAML to compare
+import xmltodict  # For parsing XML to dict for comparison
+import json  # Added import
 
 from yaplon import reader, writer
 from tests.helpers import (
     assert_yaml_strings_equal,
     run_yaplon_command,
-    run_yaplon_pipe_command
+    run_yaplon_pipe_command,
 )
 
 # --- Test Data ---
@@ -39,10 +39,13 @@ EXPECTED_DICT_FROM_XML_FOR_YAML = {
         "version": "2.5",
         "active": "true",
         "tags": {
-            "tag": ["xml_tag", "conversion"] # xmltodict makes list for repeated elements
+            "tag": [
+                "xml_tag",
+                "conversion",
+            ]  # xmltodict makes list for repeated elements
         },
-        "binary_content": "VGhpcyBpcyBST0NLUw==", # String from XML
-        "empty_node": None
+        "binary_content": "VGhpcyBpcyBST0NLUw==",  # String from XML
+        "empty_node": None,
     }
 }
 # The `writer.yaml` will then process this dictionary.
@@ -62,7 +65,7 @@ root:
     - xml_tag
     - conversion
   version: '2.5'
-""" # PyYAML sorts keys by default for block style. Quotes strings if they look like bools/numbers.
+"""  # PyYAML sorts keys by default for block style. Quotes strings if they look like bools/numbers.
 
 EXPECTED_YAML_MINIFIED = "{root: {active: 'true', binary_content: VGhpcyBpcyBST0NLUw==, empty_node: null, name: Test XML to YAML, tags: {tag: [xml_tag, conversion]}, version: '2.5'}}\n"
 # Minified YAML (flow style) from OrderedDict (which reader.xml produces) should preserve order of keys from XML.
@@ -84,10 +87,13 @@ data:
   banana: fruit
   zebra: animal
 """
-EXPECTED_YAML_SORTED_MINIFIED_X2Y = "{data: {apple: fruit, banana: fruit, zebra: animal}}\n"
+EXPECTED_YAML_SORTED_MINIFIED_X2Y = (
+    "{data: {apple: fruit, banana: fruit, zebra: animal}}\n"
+)
 
 
 # --- Tests ---
+
 
 def test_xml_to_yaml_via_writer_functions():
     with io.StringIO(SAMPLE_XML_STRING) as string_io_input:
@@ -96,7 +102,9 @@ def test_xml_to_yaml_via_writer_functions():
 
     # Verify reader.xml output (optional, but good for sanity)
     # Using json.dumps for simple comparison of structure, acknowledging types will be strings
-    assert json.dumps(xml_data_dict, sort_keys=True) == json.dumps(EXPECTED_DICT_FROM_XML_FOR_YAML, sort_keys=True)
+    assert json.dumps(xml_data_dict, sort_keys=True) == json.dumps(
+        EXPECTED_DICT_FROM_XML_FOR_YAML, sort_keys=True
+    )
 
     # Test writer.yaml (default pretty)
     string_io_pretty = io.StringIO()
@@ -109,7 +117,9 @@ def test_xml_to_yaml_via_writer_functions():
     writer.yaml(xml_data_dict, string_io_mini, mini=True)
     actual_yaml_mini = string_io_mini.getvalue()
     # For minified, yaplon aims to preserve order from OrderedDict.
-    assert_yaml_strings_equal(actual_yaml_mini.strip(), EXPECTED_YAML_MINIFIED_ORDERED.strip())
+    assert_yaml_strings_equal(
+        actual_yaml_mini.strip(), EXPECTED_YAML_MINIFIED_ORDERED.strip()
+    )
 
 
 # CLI Tests
@@ -118,30 +128,35 @@ def test_x2y_cli_default():
         ["x2y"],
         input_content=SAMPLE_XML_STRING,
         input_suffix=".xml",
-        output_suffix=".yaml"
+        output_suffix=".yaml",
     )
     assert stderr == ""
     assert_yaml_strings_equal(output_content, EXPECTED_YAML_PRETTY)
+
 
 def test_x2y_cli_minified():
     output_content, stderr = run_yaplon_command(
         ["x2y", "-m"],
         input_content=SAMPLE_XML_STRING,
         input_suffix=".xml",
-        output_suffix=".yaml"
+        output_suffix=".yaml",
     )
     assert stderr == ""
-    assert_yaml_strings_equal(output_content.strip(), EXPECTED_YAML_MINIFIED_ORDERED.strip())
+    assert_yaml_strings_equal(
+        output_content.strip(), EXPECTED_YAML_MINIFIED_ORDERED.strip()
+    )
+
 
 def test_x2y_cli_sorted():
     output_content, stderr = run_yaplon_command(
         ["x2y", "-s"],
         input_content=XML_FOR_SORTING_X2Y,
         input_suffix=".xml",
-        output_suffix=".yaml"
+        output_suffix=".yaml",
     )
     assert stderr == ""
     assert_yaml_strings_equal(output_content, EXPECTED_YAML_SORTED_PRETTY_X2Y)
+
 
 def test_xml22yaml_cli_default():
     output_content, stderr = run_yaplon_command(
@@ -149,10 +164,11 @@ def test_xml22yaml_cli_default():
         input_content=SAMPLE_XML_STRING,
         input_suffix=".xml",
         output_suffix=".yaml",
-        cli_tool_name="xml22yaml"
+        cli_tool_name="xml22yaml",
     )
     assert stderr == ""
     assert_yaml_strings_equal(output_content, EXPECTED_YAML_PRETTY)
+
 
 def test_xml22yaml_cli_minified_sorted():
     output_content, stderr = run_yaplon_command(
@@ -160,27 +176,32 @@ def test_xml22yaml_cli_minified_sorted():
         input_content=XML_FOR_SORTING_X2Y,
         input_suffix=".xml",
         output_suffix=".yaml",
-        cli_tool_name="xml22yaml"
+        cli_tool_name="xml22yaml",
     )
     assert stderr == ""
-    assert_yaml_strings_equal(output_content.strip(), EXPECTED_YAML_SORTED_MINIFIED_X2Y.strip())
+    assert_yaml_strings_equal(
+        output_content.strip(), EXPECTED_YAML_SORTED_MINIFIED_X2Y.strip()
+    )
+
 
 # --- Piping Tests ---
 def test_x2y_cli_pipe_default():
     stdout_content, stderr = run_yaplon_pipe_command(
-        ["x2y"],
-        input_data=SAMPLE_XML_STRING
+        ["x2y"], input_data=SAMPLE_XML_STRING
     )
     assert stderr == ""
     assert_yaml_strings_equal(stdout_content, EXPECTED_YAML_PRETTY)
 
+
 def test_x2y_cli_pipe_minified_sorted():
     stdout_content, stderr = run_yaplon_pipe_command(
-        ["x2y", "-m", "-s"],
-        input_data=XML_FOR_SORTING_X2Y
+        ["x2y", "-m", "-s"], input_data=XML_FOR_SORTING_X2Y
     )
     assert stderr == ""
-    assert_yaml_strings_equal(stdout_content.strip(), EXPECTED_YAML_SORTED_MINIFIED_X2Y.strip())
+    assert_yaml_strings_equal(
+        stdout_content.strip(), EXPECTED_YAML_SORTED_MINIFIED_X2Y.strip()
+    )
+
 
 # TODO:
 # - Test -N (namespaces) option for X2Y.

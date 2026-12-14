@@ -20,16 +20,19 @@ Configure these secrets in your GitHub repository settings:
 ## Workflows
 
 ### `ci.yml` - Continuous Integration
+
 - **Triggers**: Push to master/main/develop branches
 - **Purpose**: Test code quality and compatibility
 - **Features**: Multi-platform testing, linting, security scanning
 
-### `release.yml` - Release Automation  
+### `release.yml` - Release Automation
+
 - **Triggers**: Git tags matching `v*` pattern
 - **Purpose**: Automated releases with PyPI publishing
 - **Features**: Package building, binary creation, GitHub releases
 
 ### `pr.yml` - Pull Request Validation
+
 - **Triggers**: Pull requests to main branches
 - **Purpose**: Fast feedback for contributors
 - **Features**: Quick tests, build verification
@@ -37,7 +40,7 @@ Configure these secrets in your GitHub repository settings:
 ## Usage
 
 1. Copy workflows to `.github/workflows/`
-2. Configure repository secrets
-3. Push changes or create tags to trigger workflows
+1. Configure repository secrets
+1. Push changes or create tags to trigger workflows
 
 For detailed setup instructions, see [GITHUB_SETUP.md](../GITHUB_SETUP.md).

@@ -74,7 +74,6 @@ def _cpp(text, preserve_lines=False):
 
     return "".join(map(lambda m: evaluate(m, preserve_lines), pattern.finditer(text)))
 
-
     return _strip_regex(PY_PATTERN, text, preserve_lines)
 
 
@@ -94,7 +93,7 @@ class CommentException(Exception):
 class Comments:
     """Comment strip class."""
 
-    _styles_registry = {} # Renamed to avoid conflict if a style is named 'styles'
+    _styles_registry = {}  # Renamed to avoid conflict if a style is named 'styles'
 
     def __init__(self, style=None, preserve_lines=False):
         """Initialize with a specific comment style and line preservation flag.
@@ -135,7 +134,9 @@ class Comments:
         """Internal method to retrieve the function for a given style name."""
         style_fn = self._styles_registry.get(style_name)
         if style_fn is None:
-            raise CommentException(f"Comment style '{style_name}' not recognized or registered.")
+            raise CommentException(
+                f"Comment style '{style_name}' not recognized or registered."
+            )
         return style_fn
 
     def strip(self, text):
@@ -147,10 +148,9 @@ class Comments:
         Returns:
             The text with comments stripped according to the configured style.
         """
-        if not self.selected_style_fn: # Should not happen if constructor worked
+        if not self.selected_style_fn:  # Should not happen if constructor worked
             raise CommentException("No comment stripping style configured.")
         return self.selected_style_fn(text, self.preserve_lines)
-
 
 
 Comments.add_style("c", _cpp)

@@ -9,7 +9,7 @@ from yaplon import reader, writer
 from tests.helpers import (
     assert_json_strings_equal,
     run_yaplon_command,
-    run_yaplon_pipe_command
+    run_yaplon_pipe_command,
 )
 
 # --- Test Data ---
@@ -92,37 +92,43 @@ EXPECTED_JSON_FROM_XML_SORTED = """\
 
 # --- Tests ---
 
+
 def test_xml_to_json_via_writer_functions():
     with io.StringIO(SAMPLE_XML_STRING) as string_io_input:
         xml_data_dict = reader.xml(string_io_input)
 
     # Compare using json.dumps to handle OrderedDict vs dict for assertion
-    assert json.dumps(xml_data_dict, sort_keys=True) == json.dumps(EXPECTED_DICT_FROM_XML, sort_keys=True)
+    assert json.dumps(xml_data_dict, sort_keys=True) == json.dumps(
+        EXPECTED_DICT_FROM_XML, sort_keys=True
+    )
 
     string_io_json = io.StringIO()
     writer.json(xml_data_dict, string_io_json, mini=False, binary=False)
     actual_json = string_io_json.getvalue()
     assert_json_strings_equal(actual_json, EXPECTED_JSON_PRETTY_FROM_XML)
 
+
 def test_x2j_cli_default():
     output_content, stderr = run_yaplon_command(
         ["x2j"],
         input_content=SAMPLE_XML_STRING,
         input_suffix=".xml",
-        output_suffix=".json"
+        output_suffix=".json",
     )
     assert stderr == ""
     assert_json_strings_equal(output_content, EXPECTED_JSON_PRETTY_FROM_XML)
+
 
 def test_x2j_cli_minified():
     output_content, stderr = run_yaplon_command(
         ["x2j", "-m"],
         input_content=SAMPLE_XML_STRING,
         input_suffix=".xml",
-        output_suffix=".json"
+        output_suffix=".json",
     )
     assert stderr == ""
     assert_json_strings_equal(output_content, EXPECTED_JSON_MINIFIED_FROM_XML)
+
 
 def test_x2j_cli_invalid_binary_option():
     with pytest.raises(pytest.fail.Exception) as excinfo:
@@ -130,19 +136,21 @@ def test_x2j_cli_invalid_binary_option():
             ["x2j", "-b"],
             input_content=XML_WITH_POTENTIAL_BINARY,
             input_suffix=".xml",
-            output_suffix=".json"
+            output_suffix=".json",
         )
     assert "Error: No such option: -b" in str(excinfo.value)
+
 
 def test_x2j_cli_sorted():
     output_content, stderr = run_yaplon_command(
         ["x2j", "-s"],
         input_content=XML_FOR_SORTING_TEST,
         input_suffix=".xml",
-        output_suffix=".json"
+        output_suffix=".json",
     )
     assert stderr == ""
     assert_json_strings_equal(output_content, EXPECTED_JSON_FROM_XML_SORTED)
+
 
 def test_xml22json_cli_default():
     output_content, stderr = run_yaplon_command(
@@ -150,10 +158,11 @@ def test_xml22json_cli_default():
         input_content=SAMPLE_XML_STRING,
         input_suffix=".xml",
         output_suffix=".json",
-        cli_tool_name="xml22json"
+        cli_tool_name="xml22json",
     )
     assert stderr == ""
     assert_json_strings_equal(output_content, EXPECTED_JSON_PRETTY_FROM_XML)
+
 
 def test_xml22json_cli_minified_sorted():
     output_content, stderr = run_yaplon_command(
@@ -161,26 +170,30 @@ def test_xml22json_cli_minified_sorted():
         input_content=XML_FOR_SORTING_TEST,
         input_suffix=".xml",
         output_suffix=".json",
-        cli_tool_name="xml22json"
+        cli_tool_name="xml22json",
     )
     assert stderr == ""
-    expected_minified_sorted = '{"config":{"alpha":"first","beta":"middle","zulu":"last"}}'
+    expected_minified_sorted = (
+        '{"config":{"alpha":"first","beta":"middle","zulu":"last"}}'
+    )
     assert_json_strings_equal(output_content, expected_minified_sorted)
+
 
 # --- Piping Tests ---
 def test_x2j_cli_pipe_default():
     stdout_content, stderr = run_yaplon_pipe_command(
-        ["x2j"],
-        input_data=SAMPLE_XML_STRING
+        ["x2j"], input_data=SAMPLE_XML_STRING
     )
     assert stderr == ""
     assert_json_strings_equal(stdout_content, EXPECTED_JSON_PRETTY_FROM_XML)
 
+
 def test_x2j_cli_pipe_minified_sorted():
     stdout_content, stderr = run_yaplon_pipe_command(
-        ["x2j", "-m", "-s"],
-        input_data=XML_FOR_SORTING_TEST
+        ["x2j", "-m", "-s"], input_data=XML_FOR_SORTING_TEST
     )
     assert stderr == ""
-    expected_minified_sorted = '{"config":{"alpha":"first","beta":"middle","zulu":"last"}}'
+    expected_minified_sorted = (
+        '{"config":{"alpha":"first","beta":"middle","zulu":"last"}}'
+    )
     assert_json_strings_equal(stdout_content, expected_minified_sorted)

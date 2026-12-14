@@ -8,14 +8,15 @@ except ImportError:
 
 from collections import OrderedDict
 
-import sys # Moved import sys to the top
+import sys  # Moved import sys to the top
 import click
 import dict2xml
 import xmltodict as oxml
 
 from yaplon import ojson, oplist, oyaml
 
-import datetime # Ensure datetime is imported
+import datetime  # Ensure datetime is imported
+
 
 # Helper function to prepare data for XML writers
 def _prepare_obj_for_xml(item):
@@ -23,17 +24,17 @@ def _prepare_obj_for_xml(item):
     Converts bytes to base64 ASCII strings and datetime objects to ISO 8601 strings.
     """
     if isinstance(item, bytes):
-        return base64.b64encode(item).decode('ascii')
+        return base64.b64encode(item).decode("ascii")
     elif isinstance(item, datetime.datetime):
         if item.tzinfo is not None and item.tzinfo == datetime.timezone.utc:
-            return item.isoformat(timespec='seconds').replace('+00:00', 'Z')
+            return item.isoformat(timespec="seconds").replace("+00:00", "Z")
         # For naive datetime or non-UTC, produce ISO format.
         # Consider if local timezone conversion to UTC is desired here for naive before ISO.
         # For now, direct ISO format for naive or other TZs.
-        return item.isoformat(timespec='seconds')
+        return item.isoformat(timespec="seconds")
     elif isinstance(item, list):
         return [_prepare_obj_for_xml(i) for i in item]
-    elif isinstance(item, Mapping): # Handles dict and OrderedDict
+    elif isinstance(item, Mapping):  # Handles dict and OrderedDict
         return OrderedDict([(k, _prepare_obj_for_xml(v)) for k, v in item.items()])
     return item
 
@@ -100,12 +101,19 @@ def xml(obj, output, mini=False, tag=None, root="root"):
     else:
         processed_obj_for_xmltodict = prepared_obj_for_xml
         if isinstance(processed_obj_for_xmltodict, Mapping):
-            if len(processed_obj_for_xmltodict.keys()) != 1 or root != 'root':
-                is_single_key_and_root = (len(processed_obj_for_xmltodict.keys()) == 1 and list(processed_obj_for_xmltodict.keys())[0] == root)
+            if len(processed_obj_for_xmltodict.keys()) != 1 or root != "root":
+                is_single_key_and_root = (
+                    len(processed_obj_for_xmltodict.keys()) == 1
+                    and list(processed_obj_for_xmltodict.keys())[0] == root
+                )
                 if not is_single_key_and_root:
-                    processed_obj_for_xmltodict = OrderedDict([(root, processed_obj_for_xmltodict)])
+                    processed_obj_for_xmltodict = OrderedDict(
+                        [(root, processed_obj_for_xmltodict)]
+                    )
         else:
-            processed_obj_for_xmltodict = OrderedDict([(root, processed_obj_for_xmltodict)])
+            processed_obj_for_xmltodict = OrderedDict(
+                [(root, processed_obj_for_xmltodict)]
+            )
 
         pretty = not mini
         try:

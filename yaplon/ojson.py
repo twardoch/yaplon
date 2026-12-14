@@ -10,7 +10,7 @@ Copyright (c) 2012 - 2015 Isaac Muse <isaacmuse@gmail.com>
 
 import collections
 import json
-from yaplon.file_strip import json as strip_json # For sanitize_json
+from yaplon.file_strip import json as strip_json  # For sanitize_json
 
 __all__ = ("read_json", "json_dumps")
 
@@ -101,7 +101,9 @@ def read_json(stream):
         json.load(stream, object_pairs_hook=collections.OrderedDict)
     )
 
+
 import base64
+
 
 def json_convert_to(obj, preserve_binary=False):
     """Recursively convert Python objects to a JSON serializable format.
@@ -121,7 +123,7 @@ def json_convert_to(obj, preserve_binary=False):
         A JSON serializable representation of the object.
     """
     if isinstance(obj, bytes):
-        b64_data = base64.b64encode(obj).decode('ascii')
+        b64_data = base64.b64encode(obj).decode("ascii")
         return b64_data if preserve_binary else {"__bytes__": True, "base64": b64_data}
     elif isinstance(obj, (dict, collections.OrderedDict)):
         # Return a new dict to avoid modifying original during iteration if it's complex
@@ -155,17 +157,17 @@ def json_convert_from(obj):
         if obj.get("__bytes__") is True and "base64" in obj:
             try:
                 return base64.b64decode(obj["base64"])
-            except Exception: # pylint: disable=broad-except
+            except Exception:  # pylint: disable=broad-except
                 # If base64 decoding fails, return the dict as is, or handle error
                 # For now, let's assume it was a legit dict not meant to be bytes
-                pass # Fall through to general dict processing
+                pass  # Fall through to general dict processing
 
         # Legacy handling for old plistlib.Data format, if it ever appears from other sources
         if len(obj) == 1 and "!!python/object:plistlib.Data" in obj:
             try:
                 return base64.b64decode(obj["!!python/object:plistlib.Data"])
-            except Exception: # pylint: disable=broad-except
-                pass # Fall through
+            except Exception:  # pylint: disable=broad-except
+                pass  # Fall through
 
         # General dictionary processing
         return {k: json_convert_from(v) for k, v in obj.items()}

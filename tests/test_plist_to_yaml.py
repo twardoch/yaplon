@@ -2,14 +2,14 @@ import pytest
 import tempfile
 import os
 import io
-import yaml # For loading YAML to compare
+import yaml  # For loading YAML to compare
 import plistlib
 
 from yaplon import reader, writer
 from tests.helpers import (
     assert_yaml_strings_equal,
     run_yaplon_command,
-    run_yaplon_pipe_command
+    run_yaplon_pipe_command,
 )
 
 # --- Test Data ---
@@ -41,7 +41,7 @@ SAMPLE_PLIST_DICT_FOR_YAML = {
     "version": 3.0,
     "enabled": False,
     "tags": ["test", "conversion"],
-    "binary_content": b"This is binary"
+    "binary_content": b"This is binary",
 }
 
 # Expected YAML output (pretty-printed)
@@ -87,8 +87,9 @@ EXPECTED_YAML_SORTED_MINIFIED = "{a_item: 123, m_item: true, z_item: last}\n"
 
 # --- Tests ---
 
+
 def test_plist_to_yaml_via_writer_functions():
-    with io.BytesIO(SAMPLE_PLIST_XML_STRING.encode('utf-8')) as bytes_io_input:
+    with io.BytesIO(SAMPLE_PLIST_XML_STRING.encode("utf-8")) as bytes_io_input:
         plist_data = reader.plist(bytes_io_input)
     assert plist_data == SAMPLE_PLIST_DICT_FOR_YAML
 
@@ -102,9 +103,11 @@ def test_plist_to_yaml_via_writer_functions():
     actual_yaml_mini = string_io_mini.getvalue()
     assert_yaml_strings_equal(actual_yaml_mini.strip(), EXPECTED_YAML_MINIFIED.strip())
 
+
 @pytest.fixture
-def binary_plist_fixture_for_yaml(): # Renamed to avoid conflict
+def binary_plist_fixture_for_yaml():  # Renamed to avoid conflict
     yield plistlib.dumps(SAMPLE_PLIST_DICT_FOR_YAML, fmt=plistlib.FMT_BINARY)
+
 
 def test_plist_binary_to_yaml_via_writer_functions(binary_plist_fixture_for_yaml):
     binary_plist_bytes = binary_plist_fixture_for_yaml
@@ -124,20 +127,22 @@ def test_p2y_cli_xml_input_default():
         ["p2y"],
         input_content=SAMPLE_PLIST_XML_STRING,
         input_suffix=".plist",
-        output_suffix=".yaml"
+        output_suffix=".yaml",
     )
     assert stderr == ""
     assert_yaml_strings_equal(output_content, EXPECTED_YAML_PRETTY)
+
 
 def test_p2y_cli_xml_input_minified():
     output_content, stderr = run_yaplon_command(
         ["p2y", "-m"],
         input_content=SAMPLE_PLIST_XML_STRING,
         input_suffix=".plist",
-        output_suffix=".yaml"
+        output_suffix=".yaml",
     )
     assert stderr == ""
     assert_yaml_strings_equal(output_content.strip(), EXPECTED_YAML_MINIFIED.strip())
+
 
 def test_p2y_cli_binary_input_default(binary_plist_fixture_for_yaml):
     binary_plist_bytes = binary_plist_fixture_for_yaml
@@ -146,30 +151,35 @@ def test_p2y_cli_binary_input_default(binary_plist_fixture_for_yaml):
         input_content=binary_plist_bytes,
         input_suffix=".plist",
         output_suffix=".yaml",
-        is_binary_input=True
+        is_binary_input=True,
     )
     assert stderr == ""
     assert_yaml_strings_equal(output_content, EXPECTED_YAML_PRETTY)
+
 
 def test_p2y_cli_xml_input_sorted():
     output_content, stderr = run_yaplon_command(
         ["p2y", "-s"],
         input_content=UNSORTED_PLIST_XML_STRING_FOR_YAML,
         input_suffix=".plist",
-        output_suffix=".yaml"
+        output_suffix=".yaml",
     )
     assert stderr == ""
     assert_yaml_strings_equal(output_content, EXPECTED_YAML_SORTED_PRETTY)
+
 
 def test_p2y_cli_xml_input_sorted_minified():
     output_content, stderr = run_yaplon_command(
         ["p2y", "-s", "-m"],
         input_content=UNSORTED_PLIST_XML_STRING_FOR_YAML,
         input_suffix=".plist",
-        output_suffix=".yaml"
+        output_suffix=".yaml",
     )
     assert stderr == ""
-    assert_yaml_strings_equal(output_content.strip(), EXPECTED_YAML_SORTED_MINIFIED.strip())
+    assert_yaml_strings_equal(
+        output_content.strip(), EXPECTED_YAML_SORTED_MINIFIED.strip()
+    )
+
 
 def test_plist22yaml_cli_default():
     output_content, stderr = run_yaplon_command(
@@ -177,10 +187,11 @@ def test_plist22yaml_cli_default():
         input_content=SAMPLE_PLIST_XML_STRING,
         input_suffix=".plist",
         output_suffix=".yaml",
-        cli_tool_name="plist22yaml"
+        cli_tool_name="plist22yaml",
     )
     assert stderr == ""
     assert_yaml_strings_equal(output_content, EXPECTED_YAML_PRETTY)
+
 
 def test_plist22yaml_cli_minified_sorted():
     output_content, stderr = run_yaplon_command(
@@ -188,35 +199,42 @@ def test_plist22yaml_cli_minified_sorted():
         input_content=UNSORTED_PLIST_XML_STRING_FOR_YAML,
         input_suffix=".plist",
         output_suffix=".yaml",
-        cli_tool_name="plist22yaml"
+        cli_tool_name="plist22yaml",
     )
     assert stderr == ""
-    assert_yaml_strings_equal(output_content.strip(), EXPECTED_YAML_SORTED_MINIFIED.strip())
+    assert_yaml_strings_equal(
+        output_content.strip(), EXPECTED_YAML_SORTED_MINIFIED.strip()
+    )
+
 
 # --- Piping Tests ---
 def test_p2y_cli_pipe_xml_input_default():
     stdout_content, stderr = run_yaplon_pipe_command(
-        ["p2y"],
-        input_data=SAMPLE_PLIST_XML_STRING
+        ["p2y"], input_data=SAMPLE_PLIST_XML_STRING
     )
     assert stderr == ""
-    assert_yaml_strings_equal(stdout_content, EXPECTED_YAML_PRETTY) # stdout from helper is not stripped by default for text
+    assert_yaml_strings_equal(
+        stdout_content, EXPECTED_YAML_PRETTY
+    )  # stdout from helper is not stripped by default for text
+
 
 def test_p2y_cli_pipe_xml_input_minified_sorted():
     stdout_content, stderr = run_yaplon_pipe_command(
-        ["p2y", "-m", "-s"],
-        input_data=UNSORTED_PLIST_XML_STRING_FOR_YAML
+        ["p2y", "-m", "-s"], input_data=UNSORTED_PLIST_XML_STRING_FOR_YAML
     )
     assert stderr == ""
-    assert_yaml_strings_equal(stdout_content.strip(), EXPECTED_YAML_SORTED_MINIFIED.strip()) # Pipe helper strips text stdout
+    assert_yaml_strings_equal(
+        stdout_content.strip(), EXPECTED_YAML_SORTED_MINIFIED.strip()
+    )  # Pipe helper strips text stdout
 
-@pytest.mark.skip(reason="Binary plist input via pipe needs confirmation on how yaplon handles binary stdin for plist.")
+
+@pytest.mark.skip(
+    reason="Binary plist input via pipe needs confirmation on how yaplon handles binary stdin for plist."
+)
 def test_p2y_cli_pipe_binary_input_default(binary_plist_fixture_for_yaml):
     binary_plist_bytes = binary_plist_fixture_for_yaml
     stdout_content, stderr = run_yaplon_pipe_command(
-        ["p2y"],
-        input_data=binary_plist_bytes,
-        is_binary_input=True
+        ["p2y"], input_data=binary_plist_bytes, is_binary_input=True
     )
     assert stderr == ""
     assert_yaml_strings_equal(stdout_content, EXPECTED_YAML_PRETTY)

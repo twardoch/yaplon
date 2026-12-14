@@ -121,7 +121,9 @@ def xml(input, namespaces=False, sort=False):
     """
     # xmltodict.parse uses OrderedDict by default if dict_constructor is not specified
     # or if cchardet is available. yaplon.reader.xml explicitly uses OrderedDict.
-    obj = oxml.parse(input.read(), process_namespaces=namespaces, dict_constructor=OrderedDict)
+    obj = oxml.parse(
+        input.read(), process_namespaces=namespaces, dict_constructor=OrderedDict
+    )
     if sort:
         obj = sort_ordereddict(obj)
     return obj

@@ -46,7 +46,7 @@ The project follows [Semantic Versioning](https://semver.org/) (SemVer):
 Version information is automatically derived from:
 
 1. **Git Tags**: Primary source (e.g., `v1.2.3`)
-2. **Fallback**: Version in `yaplon/__init__.py`
+1. **Fallback**: Version in `yaplon/__init__.py`
 
 ### Version Commands
 
@@ -196,11 +196,13 @@ pytest tests/test_version.py::TestVersionManagement::test_get_version_from_git_t
 ### Binary Naming
 
 Binaries are named using the pattern:
+
 ```
 yaplon-{version}-{platform}-{arch}[.exe]
 ```
 
 Examples:
+
 - `yaplon-1.6.0-linux-x64`
 - `yaplon-1.6.0-windows-x64.exe`
 - `yaplon-1.6.0-macos-x64`
@@ -208,6 +210,7 @@ Examples:
 ### Binary Testing
 
 Built binaries are automatically tested for:
+
 - Basic functionality
 - Help command
 - Version reporting
@@ -220,6 +223,7 @@ Built binaries are automatically tested for:
 **Important**: Due to GitHub App permissions, workflow files are provided as templates in `workflows-templates/`. See [GITHUB_SETUP.md](./GITHUB_SETUP.md) for detailed setup instructions.
 
 ### Quick Setup:
+
 ```bash
 # Copy workflows to activate them
 mkdir -p .github/workflows
@@ -233,13 +237,15 @@ cp workflows-templates/*.yml .github/workflows/
 ### GitHub Actions Workflows
 
 1. **CI Workflow** (`workflows-templates/ci.yml`)
+
    - Triggered on pushes to main branches
    - Multi-platform testing (Ubuntu, Windows, macOS)
    - Python version matrix (3.9, 3.10, 3.11, 3.12)
    - Linting, formatting, and security checks
    - Coverage reporting
 
-2. **Release Workflow** (`workflows-templates/release.yml`)
+1. **Release Workflow** (`workflows-templates/release.yml`)
+
    - Triggered on git tags (`v*`)
    - Full test suite across all platforms
    - Package building
@@ -247,7 +253,8 @@ cp workflows-templates/*.yml .github/workflows/
    - PyPI publishing
    - GitHub release creation
 
-3. **Pull Request Workflow** (`workflows-templates/pr.yml`)
+1. **Pull Request Workflow** (`workflows-templates/pr.yml`)
+
    - Triggered on pull requests
    - Fast test subset
    - Code quality checks
@@ -282,6 +289,7 @@ make ci   # full CI workflow locally
 ### Release Process
 
 1. **Prepare Release**
+
    ```bash
    # Update CHANGELOG.md
    # Commit changes
@@ -289,16 +297,18 @@ make ci   # full CI workflow locally
    git commit -m "Prepare release"
    ```
 
-2. **Create Release**
+1. **Create Release**
+
    ```bash
    # Patch release
    python scripts/release.py --bump patch --message "Bug fixes and improvements"
-   
+
    # Or minor/major release
    python scripts/release.py --bump minor --message "New features"
    ```
 
-3. **Automated Process**
+1. **Automated Process**
+
    - Version is bumped in code
    - Git tag is created
    - Code is pushed to GitHub
@@ -372,16 +382,19 @@ make ci              # CI workflow
 The old `dist.sh` script is deprecated. To migrate:
 
 ### Old Way
+
 ```bash
 ./dist.sh "Release message"
 ```
 
 ### New Way
+
 ```bash
 python scripts/release.py --bump patch --message "Release message"
 ```
 
 The new system provides:
+
 - Better error handling
 - Automated testing
 - Version validation
@@ -392,15 +405,18 @@ The new system provides:
 ## Requirements
 
 ### System Requirements
+
 - Python 3.9+
 - Git
 - Make (optional, for convenience)
 
 ### Python Dependencies
+
 - Production: See `requirements.txt`
 - Development: See `requirements-dev.txt`
 
 ### Optional Tools
+
 - GitHub CLI (`gh`) for GitHub integration
 - PyInstaller for binary building
 - Twine for PyPI publishing
@@ -408,7 +424,8 @@ The new system provides:
 ## Support
 
 For issues with the build system:
+
 1. Check this documentation
-2. Check GitHub Actions logs
-3. File an issue on GitHub
-4. Check the existing test suite for examples
+1. Check GitHub Actions logs
+1. File an issue on GitHub
+1. Check the existing test suite for examples

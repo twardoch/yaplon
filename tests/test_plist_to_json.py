@@ -3,13 +3,13 @@ import tempfile
 import os
 import json
 import plistlib
-import io # Required for StringIO
+import io  # Required for StringIO
 
 from yaplon import reader, writer
 from tests.helpers import (
     assert_json_strings_equal,
     run_yaplon_command,
-    run_yaplon_pipe_command
+    run_yaplon_pipe_command,
 )
 
 # --- Test Data ---
@@ -45,7 +45,7 @@ EXPECTED_DICT_FROM_XML_READER = {
     "active": True,
     "count": 101,
     "items": ["alpha", "beta"],
-    "binary_data": b"Hello"
+    "binary_data": b"Hello",
 }
 
 
@@ -113,8 +113,9 @@ EXPECTED_SORTED_JSON_MINIFIED = '{"a_key":"value","m_key":[3,1,2],"z_key":1}'
 
 # --- Tests ---
 
+
 def test_plist_xml_to_json_via_writer_functions():
-    with io.BytesIO(SAMPLE_PLIST_XML_STRING.encode('utf-8')) as bytes_io_input:
+    with io.BytesIO(SAMPLE_PLIST_XML_STRING.encode("utf-8")) as bytes_io_input:
         plist_data = reader.plist(bytes_io_input)
 
     # Direct dictionary comparison
@@ -128,7 +129,9 @@ def test_plist_xml_to_json_via_writer_functions():
     string_io_preserve_binary = io.StringIO()
     writer.json(plist_data, string_io_preserve_binary, mini=False, binary=True)
     actual_json_preserve_binary = string_io_preserve_binary.getvalue()
-    assert_json_strings_equal(actual_json_preserve_binary, EXPECTED_JSON_PRETTY_PRESERVE_BINARY)
+    assert_json_strings_equal(
+        actual_json_preserve_binary, EXPECTED_JSON_PRETTY_PRESERVE_BINARY
+    )
 
 
 def test_p2j_cli_xml_input_default():
@@ -136,20 +139,22 @@ def test_p2j_cli_xml_input_default():
         ["p2j"],
         input_content=SAMPLE_PLIST_XML_STRING,
         input_suffix=".plist",
-        output_suffix=".json"
+        output_suffix=".json",
     )
     assert stderr == ""
     assert_json_strings_equal(output_content, EXPECTED_JSON_PRETTY)
+
 
 def test_p2j_cli_xml_input_minified():
     output_content, stderr = run_yaplon_command(
         ["p2j", "-m"],
         input_content=SAMPLE_PLIST_XML_STRING,
         input_suffix=".plist",
-        output_suffix=".json"
+        output_suffix=".json",
     )
     assert stderr == ""
     assert_json_strings_equal(output_content, EXPECTED_JSON_MINIFIED)
+
 
 SAMPLE_PLIST_XML_WITH_NULL = """<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -163,44 +168,49 @@ SAMPLE_PLIST_XML_WITH_NULL = """<?xml version="1.0" encoding="UTF-8"?>
 </plist>
 """
 
-EXPECTED_JSON_WITH_NULL = '''{
+EXPECTED_JSON_WITH_NULL = """{
   "foo": "bar",
   "none_value": null
-}'''
+}"""
+
 
 def test_p2j_cli_xml_input_with_null():
     output_content, stderr = run_yaplon_command(
         ["p2j"],
         input_content=SAMPLE_PLIST_XML_WITH_NULL,
         input_suffix=".plist",
-        output_suffix=".json"
+        output_suffix=".json",
     )
     assert stderr == ""
     assert_json_strings_equal(output_content, EXPECTED_JSON_WITH_NULL)
+
 
 def test_p2j_cli_xml_input_preserve_binary():
     output_content, stderr = run_yaplon_command(
         ["p2j", "-b"],
         input_content=SAMPLE_PLIST_XML_STRING,
         input_suffix=".plist",
-        output_suffix=".json"
+        output_suffix=".json",
     )
     assert stderr == ""
     assert_json_strings_equal(output_content, EXPECTED_JSON_PRETTY_PRESERVE_BINARY)
+
 
 def test_p2j_cli_xml_input_preserve_binary_minified():
     output_content, stderr = run_yaplon_command(
         ["p2j", "-b", "-m"],
         input_content=SAMPLE_PLIST_XML_STRING,
         input_suffix=".plist",
-        output_suffix=".json"
+        output_suffix=".json",
     )
     assert stderr == ""
     assert_json_strings_equal(output_content, EXPECTED_JSON_MINIFIED_PRESERVE_BINARY)
 
+
 @pytest.fixture
-def binary_plist_fixture_bytes(): # Renamed to reflect it yields bytes
+def binary_plist_fixture_bytes():  # Renamed to reflect it yields bytes
     yield plistlib.dumps(EXPECTED_DICT_FROM_XML_READER, fmt=plistlib.FMT_BINARY)
+
 
 def test_p2j_cli_binary_input_default(binary_plist_fixture_bytes):
     binary_bytes = binary_plist_fixture_bytes
@@ -209,10 +219,11 @@ def test_p2j_cli_binary_input_default(binary_plist_fixture_bytes):
         input_content=binary_bytes,
         input_suffix=".plist",
         output_suffix=".json",
-        is_binary_input=True
+        is_binary_input=True,
     )
     assert stderr == ""
     assert_json_strings_equal(output_content, EXPECTED_JSON_PRETTY)
+
 
 def test_p2j_cli_binary_input_preserve_binary(binary_plist_fixture_bytes):
     binary_bytes = binary_plist_fixture_bytes
@@ -221,30 +232,33 @@ def test_p2j_cli_binary_input_preserve_binary(binary_plist_fixture_bytes):
         input_content=binary_bytes,
         input_suffix=".plist",
         output_suffix=".json",
-        is_binary_input=True
+        is_binary_input=True,
     )
     assert stderr == ""
     assert_json_strings_equal(output_content, EXPECTED_JSON_PRETTY_PRESERVE_BINARY)
+
 
 def test_p2j_cli_xml_input_sorted():
     output_content, stderr = run_yaplon_command(
         ["p2j", "-s"],
         input_content=UNSORTED_PLIST_XML_STRING,
         input_suffix=".plist",
-        output_suffix=".json"
+        output_suffix=".json",
     )
     assert stderr == ""
     assert_json_strings_equal(output_content, EXPECTED_SORTED_JSON_PRETTY)
+
 
 def test_p2j_cli_xml_input_sorted_minified():
     output_content, stderr = run_yaplon_command(
         ["p2j", "-s", "-m"],
         input_content=UNSORTED_PLIST_XML_STRING,
         input_suffix=".plist",
-        output_suffix=".json"
+        output_suffix=".json",
     )
     assert stderr == ""
     assert_json_strings_equal(output_content, EXPECTED_SORTED_JSON_MINIFIED)
+
 
 def test_plist22json_cli_xml_input_default():
     output_content, stderr = run_yaplon_command(
@@ -252,10 +266,11 @@ def test_plist22json_cli_xml_input_default():
         input_content=SAMPLE_PLIST_XML_STRING,
         input_suffix=".plist",
         output_suffix=".json",
-        cli_tool_name="plist22json"
+        cli_tool_name="plist22json",
     )
     assert stderr == ""
     assert_json_strings_equal(output_content, EXPECTED_JSON_PRETTY)
+
 
 def test_plist22json_cli_xml_input_preserve_binary_minified():
     output_content, stderr = run_yaplon_command(
@@ -263,44 +278,46 @@ def test_plist22json_cli_xml_input_preserve_binary_minified():
         input_content=SAMPLE_PLIST_XML_STRING,
         input_suffix=".plist",
         output_suffix=".json",
-        cli_tool_name="plist22json"
+        cli_tool_name="plist22json",
     )
     assert stderr == ""
     assert_json_strings_equal(output_content, EXPECTED_JSON_MINIFIED_PRESERVE_BINARY)
 
+
 # --- Piping Tests ---
 def test_p2j_cli_xml_pipe_default():
     stdout_content, stderr = run_yaplon_pipe_command(
-        ["p2j"],
-        input_data=SAMPLE_PLIST_XML_STRING
+        ["p2j"], input_data=SAMPLE_PLIST_XML_STRING
     )
     assert stderr == ""
     assert_json_strings_equal(stdout_content, EXPECTED_JSON_PRETTY)
 
+
 def test_p2j_cli_xml_pipe_preserve_binary_minified():
     stdout_content, stderr = run_yaplon_pipe_command(
-        ["p2j", "-b", "-m"],
-        input_data=SAMPLE_PLIST_XML_STRING
+        ["p2j", "-b", "-m"], input_data=SAMPLE_PLIST_XML_STRING
     )
     assert stderr == ""
     assert_json_strings_equal(stdout_content, EXPECTED_JSON_MINIFIED_PRESERVE_BINARY)
 
+
 def test_plist22json_cli_xml_pipe_sorted():
     stdout_content, stderr = run_yaplon_pipe_command(
-        ["-s"],
-        input_data=UNSORTED_PLIST_XML_STRING,
-        cli_tool_name="plist22json"
+        ["-s"], input_data=UNSORTED_PLIST_XML_STRING, cli_tool_name="plist22json"
     )
     assert stderr == ""
     assert_json_strings_equal(stdout_content, EXPECTED_SORTED_JSON_PRETTY)
 
-@pytest.mark.skip(reason="Binary stdin piping for plist needs robust handling in CLI and test.")
-def test_p2j_cli_binary_pipe_preserve_binary(binary_plist_fixture_bytes): # Use updated fixture name
+
+@pytest.mark.skip(
+    reason="Binary stdin piping for plist needs robust handling in CLI and test."
+)
+def test_p2j_cli_binary_pipe_preserve_binary(
+    binary_plist_fixture_bytes,
+):  # Use updated fixture name
     binary_data = binary_plist_fixture_bytes
     stdout_content, stderr = run_yaplon_pipe_command(
-        ["p2j", "-b"],
-        input_data=binary_data,
-        is_binary_input=True
+        ["p2j", "-b"], input_data=binary_data, is_binary_input=True
     )
     assert stderr == ""
     assert_json_strings_equal(stdout_content, EXPECTED_JSON_PRETTY_PRESERVE_BINARY)

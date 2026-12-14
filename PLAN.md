@@ -7,16 +7,19 @@ This document outlines a comprehensive improvement plan for the Yaplon project, 
 ## Critical Issues (Immediate Action Required)
 
 ### 1. Syntax and Import Errors
+
 - **Problem**: Multiple syntax errors in `__main__.py` (malformed docstrings) and missing imports in `writer.py`
 - **Impact**: Code will not run properly in certain scenarios
 - **Solution**: Fix all syntax errors and add missing imports immediately
 
 ### 2. Double-Read Bug in ojson.py
+
 - **Problem**: The `read_json` function reads from the stream twice, causing data loss
 - **Impact**: JSON parsing fails or produces incorrect results
 - **Solution**: Use the sanitized JSON string instead of re-reading from the stream
 
 ### 3. Incomplete XML Implementation
+
 - **Problem**: XML writing is marked as "extremely primitive and buggy"
 - **Impact**: XML output may be incorrect or fail entirely
 - **Solution**: Complete the XML implementation or integrate a more robust solution
@@ -26,12 +29,14 @@ This document outlines a comprehensive improvement plan for the Yaplon project, 
 ### 1. Error Handling Strategy
 
 #### Current State
+
 - Bare except clauses that swallow errors silently
 - No validation of input data
 - Inconsistent error reporting across modules
 - No custom exception classes
 
 #### Proposed Solution
+
 ```python
 # Create custom exception hierarchy
 class YaplonError(Exception):
@@ -59,11 +64,13 @@ class FileFormatError(YaplonError):
 ### 2. Modular Architecture
 
 #### Current State
+
 - Direct coupling between CLI and business logic
 - No clear interfaces between components
 - Repeated code patterns across modules
 
 #### Proposed Solution
+
 - Create abstract base classes for readers and writers:
 
 ```python
@@ -100,11 +107,13 @@ class BaseWriter(ABC):
 ### 3. Type Safety
 
 #### Current State
+
 - No type hints in the codebase
 - Unclear function signatures
 - Runtime type errors possible
 
 #### Proposed Solution
+
 - Add comprehensive type hints throughout
 - Use mypy for static type checking
 - Document expected data structures
@@ -127,6 +136,7 @@ def read_json(
 ### 1. Unit Test Coverage
 
 #### Missing Tests
+
 - CSV functionality (completely untested)
 - CLI commands and entry points
 - Error conditions and edge cases
@@ -134,24 +144,29 @@ def read_json(
 - XML namespace handling
 
 #### Implementation Plan
+
 1. **Phase 1**: Critical functionality
+
    - CSV reader tests (all dialects, headers, key options)
    - Fix and test the ojson double-read bug
    - Test all error conditions
 
-2. **Phase 2**: Comprehensive coverage
+1. **Phase 2**: Comprehensive coverage
+
    - CLI command tests using click.testing.CliRunner
    - Binary data handling across all formats
    - Edge cases (empty files, malformed data, large files)
    - Integration tests for full conversion pipelines
 
-3. **Phase 3**: Advanced testing
+1. **Phase 3**: Advanced testing
+
    - Property-based testing with hypothesis
    - Performance benchmarks
    - Memory usage tests for large files
    - Concurrent access tests
 
 ### 2. Test Organization
+
 ```
 tests/
 ├── unit/
@@ -179,13 +194,16 @@ tests/
 ### 1. Modern Python Packaging
 
 #### Current Issues
+
 - Using deprecated setup.py patterns
 - No pyproject.toml
 - Hardcoded version in __init__.py
 - Mixed development dependencies
 
 #### Migration Plan
+
 1. Create `pyproject.toml`:
+
 ```toml
 [build-system]
 requires = ["setuptools>=61.0", "wheel"]
@@ -234,12 +252,13 @@ disallow_untyped_defs = true
 ```
 
 2. Implement version management using `setuptools_scm` or similar
-3. Add upper bounds to all dependencies
-4. Separate runtime and development dependencies clearly
+1. Add upper bounds to all dependencies
+1. Separate runtime and development dependencies clearly
 
 ### 2. CI/CD Pipeline
 
 Create `.github/workflows/ci.yml`:
+
 ```yaml
 name: CI
 
@@ -280,6 +299,7 @@ jobs:
 ### 3. Pre-commit Configuration
 
 Create `.pre-commit-config.yaml`:
+
 ```yaml
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -313,20 +333,23 @@ repos:
 ### 1. Documentation
 
 #### Current State
+
 - Minimal docstrings
 - No API documentation
 - Limited usage examples
 
 #### Improvement Plan
+
 1. Add comprehensive docstrings to all public functions
-2. Create API documentation using Sphinx
-3. Add more usage examples to README
-4. Create a CONTRIBUTING.md guide
-5. Add inline comments for complex logic
+1. Create API documentation using Sphinx
+1. Add more usage examples to README
+1. Create a CONTRIBUTING.md guide
+1. Add inline comments for complex logic
 
 ### 2. Code Style
 
 #### Standards to Implement
+
 - Black for code formatting
 - Ruff for linting
 - isort for import sorting
@@ -336,67 +359,79 @@ repos:
 ### 3. Performance Optimizations
 
 #### Areas to Optimize
+
 1. **Streaming for Large Files**
+
    - Implement chunked reading/writing
    - Avoid loading entire files into memory
    - Use generators where appropriate
 
-2. **Efficient Data Structures**
+1. **Efficient Data Structures**
+
    - Use appropriate data structures for lookups
    - Optimize sorting operations
    - Cache repeated computations
 
-3. **Parallel Processing**
+1. **Parallel Processing**
+
    - For batch conversions
    - Multi-threaded I/O operations where beneficial
 
 ## Implementation Roadmap
 
 ### Phase 1: Critical Fixes (Week 1)
+
 1. Fix all syntax errors and missing imports
-2. Fix ojson.py double-read bug
-3. Add basic error handling
-4. Create initial test suite for critical paths
+1. Fix ojson.py double-read bug
+1. Add basic error handling
+1. Create initial test suite for critical paths
 
 ### Phase 2: Architecture Refactoring (Weeks 2-3)
+
 1. Implement base classes and interfaces
-2. Refactor error handling with custom exceptions
-3. Add type hints to core modules
-4. Separate CLI from business logic
+1. Refactor error handling with custom exceptions
+1. Add type hints to core modules
+1. Separate CLI from business logic
 
 ### Phase 3: Test Coverage (Weeks 3-4)
+
 1. Achieve 80% test coverage
-2. Add CSV functionality tests
-3. Implement integration tests
-4. Add performance benchmarks
+1. Add CSV functionality tests
+1. Implement integration tests
+1. Add performance benchmarks
 
 ### Phase 4: Modern Packaging (Week 5)
+
 1. Migrate to pyproject.toml
-2. Set up CI/CD pipeline
-3. Configure pre-commit hooks
-4. Update documentation
+1. Set up CI/CD pipeline
+1. Configure pre-commit hooks
+1. Update documentation
 
 ### Phase 5: Code Quality (Week 6)
+
 1. Apply formatting and linting
-2. Complete type hints
-3. Optimize performance
-4. Final documentation updates
+1. Complete type hints
+1. Optimize performance
+1. Final documentation updates
 
 ## Success Metrics
 
 1. **Stability**
+
    - Zero syntax errors or import issues
    - 90%+ test coverage
    - All tests passing on multiple Python versions
    - Proper error handling throughout
 
-2. **Elegance**
+1. **Elegance**
+
    - Clean, modular architecture
    - Consistent code style
    - Comprehensive type hints
    - Clear documentation
 
-3. **Deployability**
+1. **Deployability**
+
    - Modern packaging with pyproject.toml
    - Automated CI/CD pipeline
    - Pre-commit hooks configured

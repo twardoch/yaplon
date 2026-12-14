@@ -15,6 +15,7 @@ with open(readme_file) as f:
 def get_version(*args):
     try:
         from yaplon._version import get_version
+
         return get_version()
     except ImportError:
         # Fallback to old method
