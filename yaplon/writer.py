@@ -1,22 +1,30 @@
 #!/usr/bin/env python
-""" """
+# -*- coding: utf-8 -*-
+"""
+Provides functions to write Python objects (typically OrderedDicts or lists)
+to various data formats (JSON, Plist, XML, YAML) and output them to streams
+or files. Handles options like minification and format-specific features
+(e.g., binary Plist, XML root/wrapper tags).
+"""
 
 try:
-    from collections.abc import Mapping
+    from collections import Mapping
 except ImportError:
     from collections.abc import Mapping
 
 from collections import OrderedDict
 
-import sys  # Moved import sys to the top
+import sys # Moved import sys to the top
 import click
 import dict2xml
 import xmltodict as oxml
 
-from yaplon import ojson, oplist, oyaml
+import base64 # For bytes to base64 string
+from yaplon import ojson
+from yaplon import oplist
+from yaplon import oyaml
 
-import datetime  # Ensure datetime is imported
-
+import datetime # Ensure datetime is imported
 
 # Helper function to prepare data for XML writers
 def _prepare_obj_for_xml(item):
@@ -24,17 +32,17 @@ def _prepare_obj_for_xml(item):
     Converts bytes to base64 ASCII strings and datetime objects to ISO 8601 strings.
     """
     if isinstance(item, bytes):
-        return base64.b64encode(item).decode("ascii")
+        return base64.b64encode(item).decode('ascii')
     elif isinstance(item, datetime.datetime):
         if item.tzinfo is not None and item.tzinfo == datetime.timezone.utc:
-            return item.isoformat(timespec="seconds").replace("+00:00", "Z")
+            return item.isoformat(timespec='seconds').replace('+00:00', 'Z')
         # For naive datetime or non-UTC, produce ISO format.
         # Consider if local timezone conversion to UTC is desired here for naive before ISO.
         # For now, direct ISO format for naive or other TZs.
-        return item.isoformat(timespec="seconds")
+        return item.isoformat(timespec='seconds')
     elif isinstance(item, list):
         return [_prepare_obj_for_xml(i) for i in item]
-    elif isinstance(item, Mapping):  # Handles dict and OrderedDict
+    elif isinstance(item, Mapping): # Handles dict and OrderedDict
         return OrderedDict([(k, _prepare_obj_for_xml(v)) for k, v in item.items()])
     return item
 
@@ -74,58 +82,88 @@ def plist(obj, output_stream, binary=False):
         output_stream.write(oplist.plist_dumps(obj))
 
 
-def _simplexml(obj, output, mini=False, tag=""):
+def _simplexml(obj, output_stream, mini=False, tag=""):
+    """Internal helper to write Python object to XML using dict2xml.
+    Assumes output_stream is an open, writable text stream.
+    """
     if mini:
         indent = ""
         newlines = False
     else:
-        indent = "  "
+        indent = "  " # Preserving current default indent for dict2xml
         newlines = True
-    output.write(
-        dict2xml.Converter(wrap=tag, indent=indent, newlines=newlines).build(obj)
-    )
+
+    xml_string = dict2xml.Converter(wrap=tag, indent=indent, newlines=newlines).build(obj)
+    output_stream.write(xml_string)
+    if output_stream is sys.stdout and not xml_string.endswith('\n'):
+        output_stream.write('\n')
 
 
-def xml(obj, output, mini=False, tag=None, root="root"):
-    # This is extremely primitive and buggy
-    if isinstance(obj, Mapping):
-        obj = OrderedDict(obj)
-        if len(obj.keys()) > 1:
-            obj = OrderedDict([(root, obj)])
-        else:
-            root = list(obj.keys())[0]
-    else:
-        obj = OrderedDict([(root, obj)])
+def xml(obj, output_stream, mini=False, tag=None, root="root"):
+    """Writes a Python object to an XML output stream.
+
+    Uses dict2xml if 'tag' (for a wrapper element) is provided, resulting
+    in simpler XML. Otherwise, uses xmltodict.unparse for more comprehensive
+    XML generation.
+
+    Bytes and datetime objects in 'obj' are pre-converted to base64 strings
+    and ISO 8601 strings, respectively, by _prepare_obj_for_xml.
+
+    Args:
+        obj: The Python object to serialize.
+        output_stream: A file-like object (text stream) to write XML to.
+        mini: If True, produces minified XML.
+        tag: If provided, uses dict2xml to wrap the output with this tag.
+             Ignores 'root' if 'tag' is set.
+        root: Root element name if dict2xml is not used and 'obj' is not
+              a dict with a single key (or to override that single key).
+    """
+    prepared_obj_for_xml = _prepare_obj_for_xml(obj)
+
     if tag:
-        _simplexml(prepared_obj_for_xml, output_stream, mini=mini, tag=tag)
+        simplexml_obj = (
+            OrderedDict([("item", prepared_obj_for_xml)])
+            if isinstance(prepared_obj_for_xml, list) and prepared_obj_for_xml
+            else prepared_obj_for_xml
+        )
+        _simplexml(simplexml_obj, output_stream, mini=mini, tag=tag)
     else:
         processed_obj_for_xmltodict = prepared_obj_for_xml
         if isinstance(processed_obj_for_xmltodict, Mapping):
-            if len(processed_obj_for_xmltodict.keys()) != 1 or root != "root":
-                is_single_key_and_root = (
-                    len(processed_obj_for_xmltodict.keys()) == 1
-                    and list(processed_obj_for_xmltodict.keys())[0] == root
+            keys = list(processed_obj_for_xmltodict.keys())
+            single_non_list_key = len(keys) == 1 and not isinstance(
+                processed_obj_for_xmltodict[keys[0]], list
+            )
+            if not single_non_list_key or (root != "root" and keys[0] != root):
+                processed_obj_for_xmltodict = OrderedDict(
+                    [(root, processed_obj_for_xmltodict)]
                 )
-                if not is_single_key_and_root:
-                    processed_obj_for_xmltodict = OrderedDict(
-                        [(root, processed_obj_for_xmltodict)]
-                    )
+        elif isinstance(processed_obj_for_xmltodict, list):
+            if processed_obj_for_xmltodict:
+                processed_obj_for_xmltodict = OrderedDict(
+                    [(root, OrderedDict([("item", processed_obj_for_xmltodict)]))]
+                )
+            else:
+                processed_obj_for_xmltodict = OrderedDict([(root, None)])
         else:
             processed_obj_for_xmltodict = OrderedDict(
                 [(root, processed_obj_for_xmltodict)]
             )
 
         pretty = not mini
-        try:
-            oxml.unparse(
-                obj,
-                output,
-                full_document=True,
-                short_empty_elements=mini,
-                pretty=pretty,
-            )
-        except:
-            pass
+        # output_stream is now directly passed and assumed to be an open stream
+
+        xml_string = oxml.unparse(
+            processed_obj_for_xmltodict,
+            output=None, # We want the string, not direct file output from unparse
+            full_document=True,
+            short_empty_elements=mini,
+            pretty=pretty,
+        )
+        output_stream.write(xml_string)
+        if output_stream is sys.stdout and not xml_string.endswith('\n'):
+            # Ensure newline for stdout consistency, if not already present
+            output_stream.write('\n')
 
 
 def yaml(obj, output, mini=False):

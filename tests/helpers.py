@@ -1,11 +1,13 @@
 import pytest
 import tempfile
 import os
+import sys
 import subprocess
 import json
 import yaml
 import plistlib
 import xmltodict
+from pathlib import Path
 from xml.etree import ElementTree as ET
 
 # --- Assertion Helpers ---
@@ -146,6 +148,22 @@ def assert_xml_strings_equal_for_j2x(
 # --- CLI Runner Helpers ---
 
 
+def resolve_cli_tool(cli_tool_name):
+    """Resolve a yaplon console script strictly inside the active Python environment."""
+    scripts_dir = Path(sys.executable).parent
+    candidates = (
+        (scripts_dir / f"{cli_tool_name}.exe", scripts_dir / cli_tool_name)
+        if os.name == "nt"
+        else (scripts_dir / cli_tool_name,)
+    )
+    for candidate in candidates:
+        if candidate.is_file():
+            return str(candidate)
+    raise FileNotFoundError(
+        f"CLI tool '{cli_tool_name}' not found in {scripts_dir} (checked: {', '.join(str(c) for c in candidates)})"
+    )
+
+
 def run_yaplon_command(
     command_parts,
     input_content=None,
@@ -157,7 +175,7 @@ def run_yaplon_command(
 ):
     input_filepath = None
     output_filepath = None
-    cmd = [cli_tool_name] + command_parts
+    cmd = [resolve_cli_tool(cli_tool_name)] + command_parts
 
     if input_content is not None:
         mode = "wb" if is_binary_input else "w"  # Use 'wb' and 'w' for writing
@@ -210,7 +228,7 @@ def run_yaplon_pipe_command(
     is_binary_output=False,
     cli_tool_name="yaplon",
 ):
-    cmd = [cli_tool_name] + command_parts
+    cmd = [resolve_cli_tool(cli_tool_name)] + command_parts
 
     process_input_bytes = input_data if is_binary_input else input_data.encode("utf-8")
 
