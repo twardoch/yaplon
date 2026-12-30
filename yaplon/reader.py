@@ -10,10 +10,31 @@ from yaplon import ojson, oplist, oyaml
 
 
 def sort_ordereddict(od):
-    res = OrderedDict()
-    for k, v in sorted(od.items()):
-        res[k] = sort_ordereddict(v) if isinstance(v, dict) else v
-    return res
+    """Sort mapping keys recursively while preserving list order."""
+    # YAML aliases can share containers and even point back to the same list.
+    seen = {}
+
+    def visit(value):
+        if not isinstance(value, (dict, list)):
+            return value
+        if id(value) in seen:
+            return seen[id(value)]
+        if isinstance(value, list):
+            result = seen[id(value)] = []
+            result.extend(visit(item) for item in value)
+            return result
+
+        result = seen[id(value)] = OrderedDict()
+        try:
+            keys = sorted(value)
+        except TypeError:
+            # Preserve input order for YAML keys that cannot be compared.
+            keys = value
+        for key in keys:
+            result[key] = visit(value[key])
+        return result
+
+    return visit(od)
 
 
 def csv(input, dialect=None, header=True, key=None, sort=False):
@@ -29,8 +50,8 @@ def csv(input, dialect=None, header=True, key=None, sort=False):
         key: If 'header' is True and 'key' (an integer column index) is provided,
              returns an OrderedDict where keys are taken from the specified
              column, and values are the row OrderedDicts (with the key field removed).
-        sort: If True, and if the output is an OrderedDict (due to 'key' arg),
-              sorts the OrderedDict by its keys.
+        sort: If True, sort mapping keys, including fields within each row.
+              Rows in a list retain their input order.
 
     Returns:
         A list of lists, list of OrderedDicts, or an OrderedDict, depending on options.
