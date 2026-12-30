@@ -11,30 +11,37 @@ from yaplon import ojson, oplist, oyaml
 
 def sort_ordereddict(od):
     """Sort mapping keys recursively while preserving list order."""
-    # YAML aliases can share containers and even point back to the same list.
+    # Allocate containers first so deep sequences and YAML aliases (including
+    # cycles) can be filled without recursing through the document.
     seen = {}
+    pending = []
 
-    def visit(value):
+    def allocate(value):
+        if isinstance(value, tuple):  # YAML !!pairs and !!omap entries
+            return tuple(allocate(item) for item in value)
         if not isinstance(value, (dict, list)):
             return value
-        if id(value) in seen:
-            return seen[id(value)]
-        if isinstance(value, list):
-            result = seen[id(value)] = []
-            result.extend(visit(item) for item in value)
-            return result
+        if id(value) not in seen:
+            seen[id(value)] = [] if isinstance(value, list) else OrderedDict()
+            pending.append(value)
+        return seen[id(value)]
 
-        result = seen[id(value)] = OrderedDict()
+    result = allocate(od)
+    while pending:
+        source = pending.pop()
+        target = seen[id(source)]
+        if isinstance(source, list):
+            target.extend(allocate(item) for item in source)
+            continue
+
+        # YAML keys may be incomparable. NaN is unordered without raising.
         try:
-            keys = sorted(value)
+            keys = source if any(k != k for k in source) else sorted(source)
         except TypeError:
-            # Preserve input order for YAML keys that cannot be compared.
-            keys = value
+            keys = source
         for key in keys:
-            result[key] = visit(value[key])
-        return result
-
-    return visit(od)
+            target[key] = allocate(source[key])
+    return result
 
 
 def csv(input, dialect=None, header=True, key=None, sort=False):

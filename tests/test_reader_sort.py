@@ -61,3 +61,25 @@ class TestReaderSort(unittest.TestCase):
         self.assertIs(first, second)
         self.assertEqual(list(first), ["a", "z"])
         self.assertIs(result["loop"][0], result["loop"])
+
+    def test_deep_json_arrays(self):
+        source = '{"k":' + "[" * 600 + '{"z": 1, "a": 2}' + "]" * 600 + "}"
+        item = reader.json(io.StringIO(source), sort=True)["k"]
+        for _ in range(600):
+            item = item[0]
+        self.assertEqual(list(item), ["a", "z"])
+
+    def test_yaml_pair_entries_share_sorted_values(self):
+        for tag in ("!!pairs", "!!omap"):
+            with self.subTest(tag=tag):
+                source = f"entry: &e {{z: 1, a: 2}}\nitems: {tag} [{{item: *e}}]"
+                result = reader.yaml(io.StringIO(source), sort=True)
+                pair = result["items"][0]
+                self.assertIsInstance(pair, tuple)
+                self.assertIs(pair[1], result["entry"])
+                self.assertEqual(list(pair[1]), ["a", "z"])
+
+    def test_yaml_nan_key_preserves_mapping_order(self):
+        source = "items: [{.nan: a, 2: b, 1: c}]"
+        item = reader.yaml(io.StringIO(source), sort=True)["items"][0]
+        self.assertEqual(list(item.values()), ["a", "b", "c"])
