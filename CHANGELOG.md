@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Sort keys inside lists without changing item order or crashing on top-level lists (#14).
 - **Python 3.10 Compatibility**: Fixed compatibility issues for Python 3.10+.
 - **Unicode Output**: Switched to proper Unicode output in JSON format.
 - **Type Handling**: Improved type conversion consistency across different format conversions.
